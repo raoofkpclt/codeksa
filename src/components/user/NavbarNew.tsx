@@ -3,16 +3,10 @@ import React, { useEffect, useState } from "react";
 /* ------------------------------------------------------------------
    CODE — SiteHeader / NavbarNew  (Tailwind-only version)
 
-   Color tokens (from the v3 design system doc) are declared as CSS
-   custom properties in the <style> block below, then consumed
-   throughout via Tailwind arbitrary-value classes, e.g. bg-[var(--charcoal)].
-   This keeps every class Tailwind-native — no inline style objects
-   for anything Tailwind can express (only per-item transition-delay,
-   which Tailwind has no utility for, stays inline).
+   Mobile: language toggle is always visible in the top bar (next to
+   the menu button) AND repeated at the bottom of the open menu.
 ------------------------------------------------------------------- */
 
-
-// *other* tabs, not this one.
 export const LANGUAGE_EVENT = "code-language-change";
 
 const ACTIVE_LOGO = "/logo/backgroundless-2.png";
@@ -20,8 +14,6 @@ const ACTIVE_LOGO = "/logo/backgroundless-2.png";
 type Language = "en" | "ar";
 
 const LANGUAGE_STORAGE_KEY = "code-language";
-
-
 
 const TRANSLATIONS = {
   en: {
@@ -33,6 +25,7 @@ const TRANSLATIONS = {
       { label: "Industries", href: "/industries" },
     ],
     startConversation: "Start a Conversation",
+    // Label shows the language you will switch TO
     switchLanguage: "العربية",
   },
 
@@ -72,32 +65,6 @@ const Logo = () => (
   </a>
 );
 
-// const NavLink = ({
-//   href,
-//   children,
-//   onClick,
-//   large = false,
-// }: {
-//   href: string;
-//   children: React.ReactNode;
-//   onClick?: () => void;
-//   large?: boolean;
-// }) => {
-//   const isActive =
-//     typeof window !== "undefined" && window.location.pathname === href;
-
-//   return (
-//     <a
-//       href={href}
-//       onClick={onClick}
-//       className={`hover-glow relative font-['Space_Grotesk',sans-serif] font-normal transition-colors duration-200 ${
-//         large ? "text-[28px]" : "text-[14.5px]"
-//       } ${isActive ? "text-[var(--code-white)]" : "text-[var(--mist)]"}`}
-//     >
-//       {children}
-//     </a>
-//   );
-// };
 const NavLink = ({
   href,
   children,
@@ -119,33 +86,18 @@ const NavLink = ({
       href={href}
       onClick={onClick}
       className={`hover-glow relative ${
-  language === "ar"
-    ? "font-['Alexandria',sans-serif] font-light"
-    : "font-['Space_Grotesk',sans-serif] font-normal"
-} transition-colors duration-200 ${
-  large ? "text-[28px]" : "text-[14.5px]"
-} ${isActive ? "text-[var(--code-white)]" : "text-[var(--mist)]"}`}
+        language === "ar"
+          ? "font-['Alexandria',sans-serif] font-light"
+          : "font-['Space_Grotesk',sans-serif] font-normal"
+      } transition-colors duration-200 ${
+        large ? "text-[28px]" : "text-[14.5px]"
+      } ${isActive ? "text-[var(--code-white)]" : "text-[var(--mist)]"}`}
     >
       {children}
     </a>
   );
 };
 
-// const StartConversationLink = ({
-//   onClick,
-//   className = "",
-// }: {
-//   onClick?: () => void;
-//   className?: string;
-// }) => (
-//   <a
-//     href="/contact"
-//     onClick={onClick}
-//     className={`hover-glow whitespace-nowrap font-['Space_Grotesk',sans-serif] text-[15px] font-medium uppercase tracking-[0.10em]  ${className}`}
-//   >
-//     Start a Conversation
-//   </a>
-// );
 const StartConversationLink = ({
   onClick,
   language,
@@ -159,22 +111,53 @@ const StartConversationLink = ({
     href="/contact"
     onClick={onClick}
     className={`hover-glow whitespace-nowrap ${
-  language === "ar"
-    ? "font-['Alexandria',sans-serif] font-light"
-    : "font-['Space_Grotesk',sans-serif] font-medium"
-} text-[15px] tracking-[0.10em] ${className}`}>
+      language === "ar"
+        ? "font-['Alexandria',sans-serif] font-light"
+        : "font-['Space_Grotesk',sans-serif] font-medium"
+    } text-[15px] tracking-[0.10em] ${className}`}
+  >
     {TRANSLATIONS[language].startConversation}
   </a>
 );
 
+/* Reusable language toggle — used on desktop, in the mobile top bar,
+   and at the bottom of the mobile menu. */
+const LanguageToggle = ({
+  language,
+  onToggle,
+  className = "",
+}: {
+  language: Language;
+  onToggle: () => void;
+  className?: string;
+}) => {
+  const target: Language = language === "en" ? "ar" : "en";
+
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      lang={target}
+      aria-label={
+        target === "ar" ? "التبديل إلى العربية" : "Switch to English"
+      }
+      className={`hover-glow text-[var(--mist)] transition-colors duration-200 ${
+        target === "ar"
+          ? "font-['Alexandria',sans-serif] font-light"
+          : "font-['Space_Grotesk',sans-serif] font-normal"
+      } ${className}`}
+    >
+      {TRANSLATIONS[language].switchLanguage}
+    </button>
+  );
+};
 
 const getInitialLanguage = (): Language => {
   if (typeof window === "undefined") {
     return "en";
   }
 
-  const savedLanguage =
-    window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+  const savedLanguage = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
 
   return savedLanguage === "ar" ? "ar" : "en";
 };
@@ -183,36 +166,29 @@ const NavbarNew = () => {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const [language, setLanguage] =
-    useState<Language>(getInitialLanguage);
+  const [language, setLanguage] = useState<Language>(getInitialLanguage);
 
   const content = TRANSLATIONS[language];
   const dir = language === "ar" ? "rtl" : "ltr";
 
+  const toggleLanguage = () =>
+    setLanguage((prev) => (prev === "en" ? "ar" : "en"));
+
   useEffect(() => {
-  // Set complete website direction
-  document.documentElement.dir = dir;
+    // Set complete website direction + language
+    document.documentElement.dir = dir;
+    document.documentElement.lang = language;
 
-  // Set HTML language
-  document.documentElement.lang = language;
+    // Save selected language
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
 
-  // Save selected language
-  localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
-
-  // Tell other components/pages about language change
-  window.dispatchEvent(
-    new CustomEvent(LANGUAGE_EVENT, {
-      detail: language,
-    })
-  );
-}, [language, dir]);
-
-//   useEffect(() => {
-//   document.documentElement.dir = dir;
-//   document.documentElement.lang = language;
-//   window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
-//   window.dispatchEvent(new CustomEvent(LANGUAGE_EVENT, { detail: language }));
-// }, [language, dir]);
+    // Tell other components/pages about the language change
+    window.dispatchEvent(
+      new CustomEvent(LANGUAGE_EVENT, {
+        detail: language,
+      })
+    );
+  }, [language, dir]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -227,20 +203,6 @@ const NavbarNew = () => {
       document.body.style.overflow = "";
     };
   }, [menuOpen]);
-
-  // Pick up a language already chosen on another page, so navigating
-  // here doesn't silently reset the site back to English.
-  // useEffect(() => {
-  //   const saved = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
-  //   if (saved === "en" || saved === "ar") {
-  //     setLanguage(saved);
-  //   }
-  // }, []);
-
-  // Whenever the language changes, save it for the next page and flip
-  // the whole document to RTL for Arabic. No layout classes change —
-  // Flexbox mirrors `flex`/`gap`/`items-*` automatically under dir="rtl".
-
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -279,58 +241,52 @@ const NavbarNew = () => {
           <Logo />
 
           {/* Desktop nav */}
-          {/* <div className="hidden items-center gap-10 lg:flex">
-            {LINKS.map((l) => (
-              <NavLink key={l.href} href={l.href}>
-                {l.label}
-              </NavLink>
-            ))}
-          </div> */}
           <div className="hidden items-center gap-10 lg:flex">
             {content.links.map((link) => (
-              <NavLink
-  key={link.href}
-  href={link.href}
-  language={language}
->
-  {link.label}
-</NavLink>
+              <NavLink key={link.href} href={link.href} language={language}>
+                {link.label}
+              </NavLink>
             ))}
           </div>
 
+          {/* Desktop language + CTA */}
           <div className="hidden items-center gap-8 lg:flex">
-            <button
-              type="button"
-              onClick={() =>
-                setLanguage((prev) => (prev === "en" ? "ar" : "en"))
-              }
-              className="hover-glow font-['Space_Grotesk',sans-serif] text-[14.5px] font-normal text-[var(--mist)] transition-colors duration-200"
-            >
-              {language === "en" ? "العربية" : "English"}
-            </button>
+            <LanguageToggle
+              language={language}
+              onToggle={toggleLanguage}
+              className="text-[14.5px]"
+            />
 
             <StartConversationLink language={language} />
           </div>
 
-          {/* Mobile trigger */}
-          <button
-            type="button"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((v) => !v)}
-            className="relative flex h-8 w-8 flex-col items-end justify-center gap-[6px] lg:hidden"
-          >
-            <span
-              className={`block h-[1.5px] w-6 bg-[var(--mist)] transition-transform duration-300 ${
-                menuOpen ? "translate-y-[3.5px] rotate-45" : ""
-              }`}
-            />
-            <span
-              className={`block h-[1.5px] bg-[var(--mist)] transition-all duration-300 ${
-                menuOpen ? "w-6 -translate-y-[3.5px] -rotate-45" : "w-4"
-              }`}
-            />
-          </button>
+          {/* Mobile: language toggle (always visible) + menu button */}
+          <div className="flex items-center gap-4 lg:hidden">
+            {/* <LanguageToggle
+              language={language}
+              onToggle={toggleLanguage}
+              className="rounded-full border border-white/15 px-3.5 py-1.5 text-[13px]"
+            /> */}
+
+            <button
+              type="button"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((v) => !v)}
+              className="relative flex h-8 w-8 flex-col items-end justify-center gap-[6px]"
+            >
+              <span
+                className={`block h-[1.5px] w-6 bg-[var(--mist)] transition-transform duration-300 ${
+                  menuOpen ? "translate-y-[3.5px] rotate-45" : ""
+                }`}
+              />
+              <span
+                className={`block h-[1.5px] bg-[var(--mist)] transition-all duration-300 ${
+                  menuOpen ? "w-6 -translate-y-[3.5px] -rotate-45" : "w-4"
+                }`}
+              />
+            </button>
+          </div>
         </nav>
       </header>
 
@@ -342,84 +298,47 @@ const NavbarNew = () => {
           menuOpen ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       >
-        <div className="flex h-full flex-col justify-center gap-8 px-8">
-          {/* {LINKS.map((l, i) => (
-            <div
-              key={l.href}
-              className={`transition-all duration-300 ${
-                menuOpen
-                  ? "translate-y-0 opacity-100"
-                  : "translate-y-3 opacity-0"
-              }`}
-              style={{ transitionDelay: `${i * 45}ms` }}
-            >
-              <NavLink href={l.href} onClick={closeMenu} large>
-                {l.label}
-              </NavLink>
-            </div>
-          ))} */}
+        <div className="flex h-full flex-col px-8 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[88px]">
+          {/* Links */}
+          <div className="flex flex-1 flex-col justify-center gap-8">
+            {content.links.map((link, index) => (
+              <div
+                key={link.href}
+                className={`transition-all duration-300 ${
+                  menuOpen
+                    ? "translate-y-0 opacity-100"
+                    : "translate-y-3 opacity-0"
+                }`}
+                style={{ transitionDelay: `${index * 45}ms` }}
+              >
+                <NavLink
+                  href={link.href}
+                  onClick={closeMenu}
+                  large
+                  language={language}
+                >
+                  {link.label}
+                </NavLink>
+              </div>
+            ))}
+          </div>
 
-{content.links.map((link, index) => (
-            <div
-              key={link.href}
-              className={`transition-all duration-300 ${
-                menuOpen
-                  ? "translate-y-0 opacity-100"
-                  : "translate-y-3 opacity-0"
-              }`}
-              style={{
-                transitionDelay: `${index * 45}ms`,
-              }}
-            >
-              <NavLink
-  href={link.href}
-  onClick={closeMenu}
-  large
-  language={language}
->
-  {link.label}
-</NavLink>
-            </div>
-          ))}
-
-          {/* <div
-            className={`border-t border-white/10 pt-6 transition-all duration-300 ${
+          {/* Bottom: language toggle + CTA */}
+          <div
+            className={`flex items-center justify-between gap-6 border-t border-white/10 pt-6 transition-all duration-300 ${
               menuOpen
                 ? "translate-y-0 opacity-100"
                 : "translate-y-3 opacity-0"
             }`}
-            style={{ transitionDelay: `${LINKS.length * 45}ms` }}
+            style={{ transitionDelay: `${content.links.length * 45}ms` }}
           >
-            <StartConversationLink onClick={closeMenu} />
-          </div> */}
-          {/* Desktop nav */}
+            <LanguageToggle
+              language={language}
+              onToggle={toggleLanguage}
+              className="rounded-full border border-white/15 px-5 py-2.5 text-[16px]"
+            />
 
-
-          {/* <div className="hidden items-center gap-10 lg:flex">
-            {LINKS.map((l) => (
-              <NavLink key={l.href} href={l.href}>
-                {l.label}
-              </NavLink>
-            ))}
-          </div> */}
-
-          {/* Desktop language + conversation */}
-          <div className="hidden items-center gap-8 lg:flex">
-            <button
-              type="button"
-              onClick={() =>
-                setLanguage((prev) => (prev === "en" ? "ar" : "en"))
-              }
-              className={`hover-glow ${
-  language === "ar"
-    ? "font-['Alexandria',sans-serif] font-light"
-    : "font-['Space_Grotesk',sans-serif]"
-} text-[14.5px] font-normal text-[var(--mist)] transition-colors duration-200`} >
-              {language === "en" ? "العربية" : "English"}
-            </button>
-
-            <StartConversationLink language={language}
-                onClick={closeMenu} />
+            <StartConversationLink language={language} onClick={closeMenu} />
           </div>
         </div>
       </div>

@@ -13,9 +13,7 @@ export interface UploadedFile {
   size: number;
 }
 
-const sanitizeFileName = (
-  fileName: string
-): string => {
+const sanitizeFileName = (fileName: string): string => {
   return fileName
     .toLowerCase()
     .replace(/\s+/g, "-")
@@ -24,7 +22,7 @@ const sanitizeFileName = (
 
 export const uploadFile = async (
   file: File,
-  folder: string = "uploads"
+  folder: string = "uploads",
 ): Promise<UploadedFile> => {
   try {
     if (!file) {
@@ -32,73 +30,53 @@ export const uploadFile = async (
     }
 
     // Allow only images and videos
-    const isImage =
-      file.type.startsWith("image/");
+    const isImage = file.type.startsWith("image/");
 
-    const isVideo =
-      file.type.startsWith("video/");
+    const isVideo = file.type.startsWith("video/");
 
     if (!isImage && !isVideo) {
-      throw new Error(
-        "Only image and video files are allowed"
-      );
+      throw new Error("Only image and video files are allowed");
     }
 
     if (!S3_BUCKET_NAME) {
-      throw new Error(
-        "S3 bucket name is missing"
-      );
+      throw new Error("S3 bucket name is missing");
     }
 
     if (!AWS_REGION) {
-      throw new Error(
-        "AWS region is missing"
-      );
+      throw new Error("AWS region is missing");
     }
 
-    const cleanFileName =
-      sanitizeFileName(file.name);
+    const cleanFileName = sanitizeFileName(file.name);
 
-    const uniqueFileName =
-      `${Date.now()}-${crypto.randomUUID()}-${cleanFileName}`;
+    const uniqueFileName = `${Date.now()}-${crypto.randomUUID()}-${cleanFileName}`;
 
-    const key =
-      `${folder}/${uniqueFileName}`;
+    const key = `${folder}/${uniqueFileName}`;
 
     // Important fix for browser/Vite
-    const arrayBuffer =
-      await file.arrayBuffer();
+    const arrayBuffer = await file.arrayBuffer();
 
-    const fileBody =
-      new Uint8Array(arrayBuffer);
+    const fileBody = new Uint8Array(arrayBuffer);
 
-    const command =
-      new PutObjectCommand({
-        Bucket: S3_BUCKET_NAME,
-        Key: key,
+    const command = new PutObjectCommand({
+      Bucket: S3_BUCKET_NAME,
+      Key: key,
 
-        // Do not use Body: file
-        Body: fileBody,
+      // Do not use Body: file
+      Body: fileBody,
 
-        ContentType:
-          file.type ||
-          "application/octet-stream",
+      ContentType: file.type || "application/octet-stream",
 
-        ContentLength:
-          file.size,
-      });
+      ContentLength: file.size,
+    });
 
     await s3Client.send(command);
 
     const encodedKey = key
       .split("/")
-      .map((part) =>
-        encodeURIComponent(part)
-      )
+      .map((part) => encodeURIComponent(part))
       .join("/");
 
-    const fileUrl =
-      `https://${S3_BUCKET_NAME}.s3.${AWS_REGION}.amazonaws.com/${encodedKey}`;
+    const fileUrl = `https://${S3_BUCKET_NAME}.s3.${AWS_REGION}.amazonaws.com/${encodedKey}`;
 
     return {
       url: fileUrl,
@@ -108,10 +86,7 @@ export const uploadFile = async (
       size: file.size,
     };
   } catch (error) {
-    console.error(
-      "S3 Upload Error:",
-      error
-    );
+    console.error("S3 Upload Error:", error);
 
     throw error;
   }

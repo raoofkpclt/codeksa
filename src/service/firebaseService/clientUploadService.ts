@@ -22,7 +22,7 @@ class ClientUploadService {
    * Create Upload
    */
   async createUpload(
-    data: Omit<ClientUpload, "id" | "createdAt" | "updatedAt">
+    data: Omit<ClientUpload, "id" | "createdAt" | "updatedAt">,
   ) {
     try {
       const docRef = await addDoc(collection(db, COLLECTION), {
@@ -50,10 +50,7 @@ class ClientUploadService {
    */
   async getUploads() {
     try {
-      const q = query(
-        collection(db, COLLECTION),
-        orderBy("createdAt", "desc")
-      );
+      const q = query(collection(db, COLLECTION), orderBy("createdAt", "desc"));
 
       const snapshot = await getDocs(q);
 
@@ -69,42 +66,25 @@ class ClientUploadService {
     }
   }
 
+  async getClientUploads(clientId: string) {
+    const q = query(
+      collection(db, COLLECTION),
+      where("clientId", "==", clientId),
+    );
 
+    const snapshot = await getDocs(q);
 
-// async getClientUploads(clientId: string) {
-//   const q = query(
-//     collection(db, COLLECTION),
-//     where("clientId", "==", clientId),
-    
-//   );
-
-//   const snapshot = await getDocs(q);
-
-//   return snapshot.docs.map((doc) => ({
-//     id: doc.id,
-//     ...(doc.data() as ClientUpload),
-//   }));
-// }
-
-async getClientUploads(clientId: string) {
-  const q = query(
-    collection(db, COLLECTION),
-    where("clientId", "==", clientId)
-  );
-
-  const snapshot = await getDocs(q);
-
-  return snapshot.docs
-    .map((doc) => ({
-      id: doc.id,
-      ...(doc.data() as ClientUpload),
-    }))
-    .sort((a, b) => {
-      const aTime = a.createdAt?.seconds ?? 0;
-      const bTime = b.createdAt?.seconds ?? 0;
-      return bTime - aTime; // Latest first
-    });
-}
+    return snapshot.docs
+      .map((doc) => ({
+        id: doc.id,
+        ...(doc.data() as ClientUpload),
+      }))
+      .sort((a, b) => {
+        const aTime = a.createdAt?.seconds ?? 0;
+        const bTime = b.createdAt?.seconds ?? 0;
+        return bTime - aTime; // Latest first
+      });
+  }
 
   /**
    * Get Single Upload
@@ -128,10 +108,7 @@ async getClientUploads(clientId: string) {
   /**
    * Update Upload
    */
-  async updateUpload(
-    id: string,
-    data: Partial<ClientUpload>
-  ) {
+  async updateUpload(id: string, data: Partial<ClientUpload>) {
     try {
       await updateDoc(doc(db, COLLECTION, id), {
         ...data,
@@ -150,12 +127,7 @@ async getClientUploads(clientId: string) {
    */
   async updateStatus(
     id: string,
-    status:
-      | "pending"
-      | "review"
-      | "approved"
-      | "completed"
-      | "rejected"
+    status: "pending" | "review" | "approved" | "completed" | "rejected",
   ) {
     try {
       await updateDoc(doc(db, COLLECTION, id), {

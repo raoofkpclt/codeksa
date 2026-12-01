@@ -12,18 +12,11 @@ import {
 
 import { db } from "../../config/firebase/firebase";
 
-import type {
-  DecisionEntry,
-  Work,
-  WorkStatus,
-} from "../../utils/types";
+import type { DecisionEntry, Work, WorkStatus } from "../../utils/types";
 
 const WORK_COLLECTION = "works";
 
-const calculateActive = (
-  postingDate: string,
-  status: WorkStatus
-) => {
+const calculateActive = (postingDate: string, status: WorkStatus) => {
   if (!postingDate || status !== "approved") {
     return false;
   }
@@ -56,9 +49,7 @@ const WorkService = {
     return { id: snapshot.id, ...snapshot.data() } as Work;
   },
 
-  async addWork(
-    data: Omit<Work, "id" | "createdAt" | "updatedAt">
-  ) {
+  async addWork(data: Omit<Work, "id" | "createdAt" | "updatedAt">) {
     const active = calculateActive(data.postingDate, data.status);
 
     // Seed history with the initial status so the record starts complete.
@@ -80,15 +71,7 @@ const WorkService = {
     return docRef.id;
   },
 
-  // Central write path for ALL work updates. If `data.status` differs from
-  // the current stored status, a DecisionEntry is appended automatically —
-  // covers admin edits, "send to client again", and any client-side
-  // approve/reject/request-edit action, no matter which screen calls this.
-  async editWork(
-    workId: string,
-    data: Partial<Work>,
-    actor: string = "Admin"
-  ) {
+  async editWork(workId: string, data: Partial<Work>, actor: string = "Admin") {
     const workRef = doc(db, WORK_COLLECTION, workId);
     const currentSnapshot = await getDoc(workRef);
 
@@ -138,7 +121,7 @@ const WorkService = {
   async updateStatus(
     workId: string,
     status: WorkStatus,
-    actor: string = "Client"
+    actor: string = "Client",
   ) {
     return this.editWork(workId, { status }, actor);
   },

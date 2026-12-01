@@ -18,13 +18,13 @@ class UserWorkService {
    */
   async getWorks() {
     try {
-     const snapshot = await getDocs(collection(db, "works"));
+      const snapshot = await getDocs(collection(db, "works"));
 
-console.log("Total Docs:", snapshot.size);
+      console.log("Total Docs:", snapshot.size);
 
-snapshot.forEach((doc) => {
-  console.log(doc.id, doc.data());
-});
+      snapshot.forEach((doc) => {
+        console.log(doc.id, doc.data());
+      });
 
       return snapshot.docs
         .map((doc) => ({
@@ -69,7 +69,7 @@ snapshot.forEach((doc) => {
     try {
       const q = query(
         collection(db, COLLECTION),
-        where("clientId", "==", clientId)
+        where("clientId", "==", clientId),
       );
 
       const snapshot = await getDocs(q);
@@ -79,9 +79,7 @@ snapshot.forEach((doc) => {
           id: doc.id,
           ...(doc.data() as WorkData),
         }))
-        .filter(
-          (work) => work.active === true && work.isDisplay === true
-        )
+        .filter((work) => work.active === true && work.isDisplay === true)
         .sort((a, b) => {
           const aTime = a.createdAt?.seconds ?? 0;
           const bTime = b.createdAt?.seconds ?? 0;

@@ -89,7 +89,7 @@ export interface ClientWorkStats {
 // =========================================
 
 const mapWorkDocument = (
-  document: QueryDocumentSnapshot<DocumentData>
+  document: QueryDocumentSnapshot<DocumentData>,
 ): ClientWork => {
   const data = document.data();
 
@@ -273,19 +273,15 @@ class ClientWorkService {
 
       activeWorks: works.filter((work) => work.active === true).length,
 
-      approvedWorks: works.filter((work) => work.status === "approved")
+      approvedWorks: works.filter((work) => work.status === "approved").length,
+
+      pendingApproval: works.filter((work) => work.status === "sent_to_client")
         .length,
 
-      pendingApproval: works.filter(
-        (work) => work.status === "sent_to_client"
-      ).length,
-
-      editRequested: works.filter(
-        (work) => work.status === "requested_to_edit"
-      ).length,
-
-      rejectedWorks: works.filter((work) => work.status === "rejected")
+      editRequested: works.filter((work) => work.status === "requested_to_edit")
         .length,
+
+      rejectedWorks: works.filter((work) => work.status === "rejected").length,
 
       posters: works.filter((work) => work.postType === "poster").length,
 
@@ -299,7 +295,7 @@ class ClientWorkService {
 
   private async updateWorkStatus(
     workId: string,
-    status: "approved" | "requested_to_edit" | "rejected"
+    status: "approved" | "requested_to_edit" | "rejected",
   ): Promise<void> {
     const clientId = this.getCurrentClientId();
 

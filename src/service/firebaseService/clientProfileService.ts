@@ -1,9 +1,4 @@
-import {
-  doc,
-  getDoc,
-  serverTimestamp,
-  updateDoc,
-} from "firebase/firestore";
+import { doc, getDoc, serverTimestamp, updateDoc } from "firebase/firestore";
 
 import {
   EmailAuthProvider,
@@ -61,9 +56,7 @@ class ClientProfileService {
     const user = auth.currentUser;
 
     if (!user) {
-      throw new Error(
-        "Client is not authenticated"
-      );
+      throw new Error("Client is not authenticated");
     }
 
     return user;
@@ -76,19 +69,12 @@ class ClientProfileService {
   async getProfile(): Promise<ClientProfile> {
     const user = this.getCurrentUser();
 
-    const clientRef = doc(
-      db,
-      this.collectionName,
-      user.uid
-    );
+    const clientRef = doc(db, this.collectionName, user.uid);
 
-    const snapshot =
-      await getDoc(clientRef);
+    const snapshot = await getDoc(clientRef);
 
     if (!snapshot.exists()) {
-      throw new Error(
-        "Client profile not found"
-      );
+      throw new Error("Client profile not found");
     }
 
     const data = snapshot.data();
@@ -96,45 +82,25 @@ class ClientProfileService {
     return {
       id: snapshot.id,
 
-      name:
-        data.name ||
-        data.clientName ||
-        "",
+      name: data.name || data.clientName || "",
 
-      company:
-        data.company ||
-        "",
+      company: data.company || "",
 
-      email:
-        data.email ||
-        user.email ||
-        "",
+      email: data.email || user.email || "",
 
-      phone:
-        data.phone ||
-        data.phoneNumber ||
-        "",
+      phone: data.phone || data.phoneNumber || "",
 
-      address:
-        data.address || "",
+      address: data.address || "",
 
-      website:
-        data.website || "",
+      website: data.website || "",
 
-      logo:
-        data.logo ||
-        data.logo ||
-        "",
+      logo: data.logo || data.logo || "",
 
-      profileImageKey:
-        data.profileImageKey ||
-        "",
+      profileImageKey: data.profileImageKey || "",
 
-      createdAt:
-        data.createdAt,
+      createdAt: data.createdAt,
 
-      updatedAt:
-        data.updatedAt,
+      updatedAt: data.updatedAt,
     };
   }
 
@@ -142,37 +108,23 @@ class ClientProfileService {
   // Update Profile
   // =======================================
 
-  async updateProfile(
-    profileData: UpdateClientProfileData
-  ): Promise<void> {
+  async updateProfile(profileData: UpdateClientProfileData): Promise<void> {
     const user = this.getCurrentUser();
 
-    const clientRef = doc(
-      db,
-      this.collectionName,
-      user.uid
-    );
+    const clientRef = doc(db, this.collectionName, user.uid);
 
     await updateDoc(clientRef, {
-      name:
-        profileData.name.trim(),
+      name: profileData.name.trim(),
 
-      company:
-        profileData.company.trim(),
+      company: profileData.company.trim(),
 
-      phone:
-        profileData.phone.trim(),
+      phone: profileData.phone.trim(),
 
-      address:
-        profileData.address?.trim() ||
-        "",
+      address: profileData.address?.trim() || "",
 
-      website:
-        profileData.website?.trim() ||
-        "",
+      website: profileData.website?.trim() || "",
 
-      updatedAt:
-        serverTimestamp(),
+      updatedAt: serverTimestamp(),
     });
   }
 
@@ -180,31 +132,20 @@ class ClientProfileService {
   // Upload Profile Image
   // =======================================
 
-  async uploadProfileImage(
-    file: File
-  ): Promise<{
+  async uploadProfileImage(file: File): Promise<{
     url: string;
     key: string;
   }> {
     const user = this.getCurrentUser();
 
     // Validate image
-    if (
-      !file.type.startsWith("image/")
-    ) {
-      throw new Error(
-        "Please select a valid image"
-      );
+    if (!file.type.startsWith("image/")) {
+      throw new Error("Please select a valid image");
     }
 
     // 5 MB max
-    if (
-      file.size >
-      5 * 1024 * 1024
-    ) {
-      throw new Error(
-        "Image size must be below 5 MB"
-      );
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error("Image size must be below 5 MB");
     }
 
     // =====================================
@@ -213,15 +154,9 @@ class ClientProfileService {
     // existing S3 service.
     // =====================================
 
-    const folder =
-      `clients/profile/${user.uid}`;
+    const folder = `clients/profile/${user.uid}`;
 
-    const uploaded =
-      await S3Service.uploadFile(
-        file,
-        folder,
-        "poster"
-      );
+    const uploaded = await S3Service.uploadFile(file, folder, "poster");
 
     /*
       Expected uploaded result:
@@ -232,21 +167,14 @@ class ClientProfileService {
       }
     */
 
-    const clientRef = doc(
-      db,
-      this.collectionName,
-      user.uid
-    );
+    const clientRef = doc(db, this.collectionName, user.uid);
 
     await updateDoc(clientRef, {
-      logo:
-        uploaded.url,
+      logo: uploaded.url,
 
-      profileImageKey:
-        uploaded.key,
+      profileImageKey: uploaded.key,
 
-      updatedAt:
-        serverTimestamp(),
+      updatedAt: serverTimestamp(),
     });
 
     return {
@@ -261,48 +189,33 @@ class ClientProfileService {
 
   async changePassword(
     currentPassword: string,
-    newPassword: string
+    newPassword: string,
   ): Promise<void> {
     const user = this.getCurrentUser();
 
     if (!user.email) {
-      throw new Error(
-        "No email is associated with this account"
-      );
+      throw new Error("No email is associated with this account");
     }
 
     if (!currentPassword) {
-      throw new Error(
-        "Current password is required"
-      );
+      throw new Error("Current password is required");
     }
 
-    if (
-      newPassword.length < 6
-    ) {
-      throw new Error(
-        "New password must contain at least 6 characters"
-      );
+    if (newPassword.length < 6) {
+      throw new Error("New password must contain at least 6 characters");
     }
 
     // Create Firebase credential
-    const credential =
-      EmailAuthProvider.credential(
-        user.email,
-        currentPassword
-      );
+    const credential = EmailAuthProvider.credential(
+      user.email,
+      currentPassword,
+    );
 
     // Verify current password
-    await reauthenticateWithCredential(
-      user,
-      credential
-    );
+    await reauthenticateWithCredential(user, credential);
 
     // Change password
-    await updatePassword(
-      user,
-      newPassword
-    );
+    await updatePassword(user, newPassword);
   }
 }
 

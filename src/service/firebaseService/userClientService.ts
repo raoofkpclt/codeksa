@@ -7,8 +7,6 @@ import {
   where,
 } from "firebase/firestore";
 
-
-
 import { db } from "../../config/firebase/firebasee";
 import type { Client } from "../../utils/types";
 
@@ -20,10 +18,7 @@ class UserClientService {
    */
   async getClients() {
     try {
-      const q = query(
-        collection(db, COLLECTION),
-        where("active", "==", true)
-      );
+      const q = query(collection(db, COLLECTION), where("active", "==", true));
 
       const snapshot = await getDocs(q);
 
@@ -68,10 +63,7 @@ class UserClientService {
    */
   async getClientBySlug(slug: string) {
     try {
-      const q = query(
-        collection(db, COLLECTION),
-        where("slug", "==", slug)
-      );
+      const q = query(collection(db, COLLECTION), where("slug", "==", slug));
 
       const snapshot = await getDocs(q);
 

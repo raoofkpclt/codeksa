@@ -1,6 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
-
 import PublicHome from "./pages/user/Home";
 import About from "./pages/user/About";
 import WhatWeSolve from "./pages/user/WhatWeSolve";
@@ -25,7 +24,7 @@ import AdminPublicRoute from "./routes/AdminPublicRoute";
 import AdminHome from "./pages/admin/Home";
 import ClientManagement from "./pages/admin/ClientManagement";
 import WorkManagement from "./pages/admin/WorkManagement";
-import AdminClientUploads from "./pages/admin/ClientUploads"
+import AdminClientUploads from "./pages/admin/ClientUploads";
 
 // =========================================
 // Client
@@ -48,7 +47,6 @@ import MarketingOperationsSystems from "./pages/user/MarketingOperationsSystems"
 import Automotive from "./pages/user/Automotive";
 import Hospitality from "./pages/user/Hospitality";
 
-
 import ScrollToTop from "./routes/ScrollTop";
 import NotFound from "./components/user/NotFound";
 import WorkDetails from "./pages/client/WorkDetails";
@@ -61,32 +59,33 @@ import Profile from "./pages/admin/Profile";
 function App() {
   return (
     <BrowserRouter>
-    <ScrollToTop/>
-      <Routes >
+      <ScrollToTop />
+      <Routes>
         {/* =================================
             Public
         ================================== */}
 
-
-        <Route path="/" element={  <PublicHome /> } />
+        <Route path="/" element={<PublicHome />} />
         <Route path="/what-we-solve" element={<WhatWeSolve />} />
         <Route path="/strategy-growth" element={<StrategyGrowth />} />
         <Route path="/brand-creative" element={<BrandCreative />} />
         <Route path="/digital-performance" element={<DigitalPerformance />} />
-        <Route path="/marketing-operations-systems" element={<MarketingOperationsSystems />} />
+        <Route
+          path="/marketing-operations-systems"
+          element={<MarketingOperationsSystems />}
+        />
         <Route path="/how-we-work" element={<HowWeWork />} />
-        <Route path="/engagements" element={<Engagement/>} />
-        <Route path="/industries" element={<Industries/>} />
-        <Route path="/automotive" element={<Automotive/>} />
-        <Route path="/hospitality" element={<Hospitality/>} />
+        <Route path="/engagements" element={<Engagement />} />
+        <Route path="/industries" element={<Industries />} />
+        <Route path="/automotive" element={<Automotive />} />
+        <Route path="/hospitality" element={<Hospitality />} />
         <Route path="/about" element={<About />} />
         <Route path="/services" element={<Service />} />
         <Route path="/works" element={<Works />} />
         <Route path="/clients" element={<Client />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/clientWorks/:clientId" element={<PublicClientWorks />} />
-        <Route path="*" element={<NotFound/>} />
-   
+        <Route path="*" element={<NotFound />} />
 
         {/* =================================
             Client Public Routes
@@ -122,12 +121,12 @@ function App() {
 
           <Route path="works" element={<ClientWorks />} />
           <Route path="works/:workId" element={<WorkDetails />} />
-          <Route path="clientUploads" element={<ClientUploads  />} />
+          <Route path="clientUploads" element={<ClientUploads />} />
 
           {/* /client/profile */}
 
           <Route path="profile" element={<ClientProfile />} />
-           <Route path="*" element={<Navigate to="/client/home" replace />} />
+          <Route path="*" element={<Navigate to="/client/home" replace />} />
         </Route>
 
         {/* =================================
@@ -167,11 +166,11 @@ function App() {
         {/* =================================
             Optional 404 Redirect
         ================================== */}
-        <Route path="/admin/*" element={<Navigate to="/admin/home" replace />} />
-
-        
+        <Route
+          path="/admin/*"
+          element={<Navigate to="/admin/home" replace />}
+        />
       </Routes>
-      
     </BrowserRouter>
   );
 }

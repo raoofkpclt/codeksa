@@ -9,9 +9,9 @@ export type Client = {
   name: string;
 
   email: string;
-sector?: string;
+  sector?: string;
   logo?: string;
-  company:string;
+  company: string;
 
   active: boolean;
 
@@ -35,8 +35,7 @@ export type ClientLogin = {
   password: string;
 };
 
-
-export type WorkType ="poster" | "reel";
+export type WorkType = "poster" | "reel";
 
 export type WorkStatus =
   | "sent_to_client"
@@ -64,7 +63,7 @@ export interface Work {
   clientLogo?: string;
 
   postName: string;
-  postType: "poster" | "reel" ;
+  postType: "poster" | "reel";
 
   description: string;
   postingDate: string;
@@ -73,21 +72,16 @@ export interface Work {
 
   active: boolean;
   isDisplay: boolean;
-  editRequestNote?:string;
+  editRequestNote?: string;
   decisionHistory?: DecisionEntry[];
 
-  status:
-    | "sent_to_client"
-    | "approved"
-    | "rejected"
-    | "requested_to_edit";
+  status: "sent_to_client" | "approved" | "rejected" | "requested_to_edit";
 
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }
 
 export interface WorkData {
- 
   clientId: string;
   clientName: string;
   clientLogo?: string;
@@ -102,18 +96,14 @@ export interface WorkData {
 
   active: boolean;
   isDisplay: boolean;
-  editRequestNote?:string;
+  editRequestNote?: string;
 
-  status:
-    | "sent_to_client"
-    | "approved"
-    | "rejected"
-    | "requested_to_edit";
+  status: "sent_to_client" | "approved" | "rejected" | "requested_to_edit";
 
   createdAt: Timestamp;
   updatedAt: Timestamp;
 }
- // adjust path to your S3 service file
+// adjust path to your S3 service file
 
 export type UploadStatus =
   | "pending"
@@ -122,25 +112,12 @@ export type UploadStatus =
   | "completed"
   | "rejected";
 
-// export type ClientUpload = {
-//   id?: string;
-//   clientId: string;
-//   postType: "poster" | "reel" | "pdf" | "link";
-//   media?: UploadedMedia[];
-//   status: UploadStatus;
-//   link?:string;
-//   note?: string;
-//   caption?: string;
-//   createdAt?: Timestamp;
-//   updatedAt?: Timestamp;
-// };
-
 export type ClientUpload = {
   id?: string;
   clientId: string;
 
   title?: string;
-    description?: string;
+  description?: string;
 
   postType: "poster" | "reel" | "pdf" | "link";
 
